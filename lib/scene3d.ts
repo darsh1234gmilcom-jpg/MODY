@@ -43,6 +43,21 @@ function addCity(world: THREE.Group) {
   }
 }
 
+function addRailBridges(world: THREE.Group) {
+  const deckMat = mat(0x46566A, 0.2, 0.62); const gold = mat(0xEAC45D, 0.22, 0.42); const supportMat = mat(0x667889, 0.15, 0.68);
+  for (let i = 0; i < 4; i++) {
+    const bridge = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.42, 2.8), deckMat); deck.position.y = 5.35; bridge.add(deck);
+    for (const side of [-1, 1]) {
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(0.62, 5.2, 0.78), supportMat); pier.position.set(side * 5.05, 2.6, 0); bridge.add(pier);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.12, 0.13), gold); rail.position.set(0, 5.72, side * 1.18); bridge.add(rail);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.62, 0.18), supportMat); for (let x = -4.6; x <= 4.61; x += 1.15) { post.position.set(x, 5.68, side * 1.18); bridge.add(post.clone()); }
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshStandardMaterial({ color: 0xFFE294, emissive: 0xF2A936, emissiveIntensity: 0.8 })); beacon.position.set(side * 4.68, 6.02, 0); bridge.add(beacon);
+    }
+    bridge.position.z = -24 - i * 40; bridge.name = "bridgeProp"; world.add(bridge);
+  }
+}
+
 function makeTrain(cargo: boolean) {
   const group = new THREE.Group(); const trim = mat(0x303947, 0.25, 0.45); const glass = new THREE.MeshStandardMaterial({ color: 0x67C9FF, metalness: 0.35, roughness: 0.16, emissive: 0x11334E });
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.78, cargo ? 2.35 : 2.05, 6), cargo ? mat(0xB64E44, 0.08, 0.55) : mat(0xE9ECEA, 0.12, 0.38)); body.position.y = cargo ? 1.25 : 1.13; group.add(body);
@@ -69,6 +84,22 @@ function makeRunnerObject(kind: RunnerItem["kind"]) {
     const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.1, 24), new THREE.MeshStandardMaterial({ color: 0xFFE161, metalness: 0.65, roughness: 0.18, emissive: 0xC87900, emissiveIntensity: 0.8 })); coin.rotation.x = Math.PI / 2; coin.position.y = 1.35; group.add(coin);
     const shape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const angle = -Math.PI / 2 + i * Math.PI / 5; const radius = i % 2 === 0 ? 0.19 : 0.085; const x = Math.cos(angle) * radius; const y = Math.sin(angle) * radius; if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y); } shape.closePath();
     const star = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: 0xFFF5B8, side: THREE.DoubleSide })); star.rotation.x = -Math.PI / 2; star.position.set(0, 1.41, 0.01); group.add(star); return group;
+  }
+  if (kind === "gift") {
+    const boxMat = mat(0xE84D55, 0.05, 0.42); const ribbonMat = mat(0xFFD45C, 0.18, 0.3);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.7, 0.72), boxMat); box.position.y = 0.48; group.add(box);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.18, 0.84), ribbonMat); lid.position.y = 0.91; group.add(lid);
+    const frontRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.76, 0.76), ribbonMat); frontRibbon.position.set(0, 0.5, 0.02); group.add(frontRibbon);
+    const topRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.88), boxMat); topRibbon.position.set(0, 1.02, 0); group.add(topRibbon);
+    for (const side of [-1, 1]) { const bow = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.055, 8, 16, Math.PI * 1.55), ribbonMat); bow.rotation.z = side * 0.42; bow.position.set(side * 0.14, 1.12, 0); group.add(bow); }
+    return group;
+  }
+  if (kind === "shield") {
+    const shape = new THREE.Shape(); shape.moveTo(0, 0.66); shape.lineTo(0.48, 0.48); shape.lineTo(0.42, -0.05); shape.lineTo(0.22, -0.4); shape.lineTo(0, -0.58); shape.lineTo(-0.22, -0.4); shape.lineTo(-0.42, -0.05); shape.lineTo(-0.48, 0.48); shape.closePath();
+    const shield = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshStandardMaterial({ color: 0x54E5F0, emissive: 0x087A9A, emissiveIntensity: 0.72, metalness: 0.3, roughness: 0.24, transparent: true, opacity: 0.92, side: THREE.DoubleSide })); shield.position.y = 1.35; group.add(shield);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.055, 8, 28), mat(0xB4F9FF, 0.35, 0.22)); rim.position.y = 1.35; group.add(rim);
+    const shine = new THREE.Mesh(new THREE.OctahedronGeometry(0.19, 0), new THREE.MeshBasicMaterial({ color: 0xFFFFFF })); shine.position.set(0, 1.37, 0.08); group.add(shine);
+    return group;
   }
   if (kind === "barrier") {
     const red = mat(0xD7444E); const white = mat(0xFFF0D4); const base = mat(0x333B46, 0.1, 0.65);
@@ -117,6 +148,7 @@ export function makeScene(width: number, height: number, character: Character): 
     for (let z = 4; z > -100; z -= 2.4) { const sleeper = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.14, 0.22), mat(0x75573D, 0, 0.9)); sleeper.position.set(x, 0.04, z); sleeper.name = "sleeper"; world.add(sleeper); }
   }
   addCity(world);
+  addRailBridges(world);
   const player = new THREE.Group(); player.position.set(0, 0, 3); scene.add(player);
   if (character.id === "mody") {
     const texture = new TextureLoader().load(require("../assets/images/player.png")); texture.colorSpace = THREE.SRGBColorSpace;
@@ -135,13 +167,14 @@ export function animateScene(refs: SceneRefs, state: GameState, elapsed: number)
   const dt = Math.min(0.06, Math.max(0, (elapsed - refs.lastElapsed) / 1000)); refs.lastElapsed = elapsed; const travel = state.speed * dt;
   refs.player.position.x += ((state.lane * 2.2) - refs.player.position.x) * 0.2;
   const airborne = elapsed < state.jumpUntil || elapsed < state.jetpackUntil;
-  refs.player.position.y = airborne ? 0.65 + Math.abs(Math.sin(elapsed / 130)) * (elapsed < state.shoesUntil ? 1.4 : 0.8) : Math.abs(Math.sin(elapsed / 95)) * 0.035;
+  refs.player.position.y = elapsed < state.jetpackUntil ? 4.35 + Math.sin(elapsed / 230) * 0.18 : airborne ? 0.65 + Math.abs(Math.sin(elapsed / 130)) * (elapsed < state.shoesUntil ? 2.05 : 0.8) : Math.abs(Math.sin(elapsed / 95)) * 0.035;
   refs.player.scale.y = elapsed < state.slideUntil ? 0.58 : 1;
   refs.player.rotation.z = (state.lane * -0.08) + Math.sin(elapsed / 90) * 0.025;
   for (const part of refs.player.children) { if (part.name === "armL") part.rotation.z = Math.sin(elapsed / 95) * 0.72; if (part.name === "armR") part.rotation.z = -Math.sin(elapsed / 95) * 0.72; if (part.name === "legL") part.rotation.x = Math.sin(elapsed / 95) * 0.65; if (part.name === "legR") part.rotation.x = -Math.sin(elapsed / 95) * 0.65; }
   for (const obj of refs.world.children) {
     if (obj.name === "sleeper") { obj.position.z += travel; if (obj.position.z > 5) obj.position.z -= 110; }
     if (obj.name === "cityProp" || obj.name === "crossbeam") { obj.position.z += travel; if (obj.position.z > 14) obj.position.z -= 120; }
+    if (obj.name === "bridgeProp") { obj.position.z += travel; if (obj.position.z > 14) obj.position.z -= 160; }
   }
   const activeIds = new Set<number>();
   for (const item of state.items) {
@@ -149,6 +182,7 @@ export function animateScene(refs: SceneRefs, state: GameState, elapsed: number)
     if (!object) { object = makeRunnerObject(item.kind); refs.items.set(item.id, object); refs.scene.add(object); }
     object.position.x = item.lane * 2.2; object.position.z = item.z;
     if (item.kind === "coin") { const coin = object.children[0]; if (coin) coin.rotation.y += 0.08; object.position.y = Math.sin(elapsed / 140 + item.id) * 0.08; }
+    else if (item.kind === "gift" || item.kind === "shield") { object.rotation.y += item.kind === "gift" ? 0.025 : 0.04; object.position.y = Math.sin(elapsed / 180 + item.id) * 0.08; }
     else if (item.kind === "magnet" || item.kind === "super-shoes" || item.kind === "hoverboard" || item.kind === "jetpack") object.position.y = Math.sin(elapsed / 180 + item.id) * 0.08;
   }
   for (const [id, object] of refs.items) if (!activeIds.has(id)) { refs.scene.remove(object); disposeGroup(object); refs.items.delete(id); }

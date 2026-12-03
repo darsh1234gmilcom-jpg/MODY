@@ -1,11 +1,11 @@
 export type Lane = -1 | 0 | 1;
-export type Power = "magnet" | "super-shoes" | "hoverboard" | "jetpack";
-export type RunnerItem = { id: number; lane: Lane; z: number; kind: "coin" | "barrier" | "stairs" | "train" | Power };
-export type GameState = { lane: Lane; score: number; coins: number; elapsed: number; items: RunnerItem[]; speed: number; jumpUntil: number; slideUntil: number; magnetUntil: number; shoesUntil: number; boardUntil: number; jetpackUntil: number; over: boolean };
-const kinds: RunnerItem["kind"][] = ["coin", "coin", "coin", "barrier", "stairs", "train", "magnet", "super-shoes", "hoverboard", "jetpack"];
-export function newGame(): GameState { return { lane: 0, score: 0, coins: 0, elapsed: 0, items: [], speed: 8, jumpUntil: 0, slideUntil: 0, magnetUntil: 0, shoesUntil: 0, boardUntil: 0, jetpackUntil: 0, over: false }; }
+export type Power = "magnet" | "super-shoes" | "hoverboard" | "jetpack" | "shield";
+export type RunnerItem = { id: number; lane: Lane; z: number; kind: "coin" | "gift" | "barrier" | "stairs" | "train" | Power };
+export type GameState = { lane: Lane; score: number; coins: number; elapsed: number; items: RunnerItem[]; speed: number; jumpUntil: number; slideUntil: number; magnetUntil: number; shoesUntil: number; boardUntil: number; jetpackUntil: number; shieldUntil: number; over: boolean };
+const kinds: RunnerItem["kind"][] = ["coin", "coin", "coin", "coin", "barrier", "stairs", "train", "magnet", "super-shoes", "hoverboard", "jetpack", "shield", "gift", "gift"];
+export function newGame(): GameState { return { lane: 0, score: 0, coins: 0, elapsed: 0, items: [], speed: 8, jumpUntil: 0, slideUntil: 0, magnetUntil: 0, shoesUntil: 0, boardUntil: 0, jetpackUntil: 0, shieldUntil: 0, over: false }; }
 export function moveLane(s: GameState, d: -1 | 1): GameState { return { ...s, lane: Math.max(-1, Math.min(1, s.lane + d)) as Lane }; }
-export function act(s: GameState, action: "jump" | "slide"): GameState { return action === "jump" ? { ...s, jumpUntil: s.elapsed + (s.elapsed < s.shoesUntil ? 1200 : 720) } : { ...s, slideUntil: s.elapsed + 700 }; }
+export function act(s: GameState, action: "jump" | "slide"): GameState { return action === "jump" ? { ...s, jumpUntil: s.elapsed + (s.elapsed < s.shoesUntil ? 1650 : 720) } : { ...s, slideUntil: s.elapsed + 700 }; }
 export function stepGame(state: GameState, dt: number): GameState {
   if (state.over) return state;
   const elapsed = state.elapsed + dt;
@@ -19,14 +19,16 @@ export function stepGame(state: GameState, dt: number): GameState {
     const laneTouch = Math.abs(item.lane - state.lane) < 0.45;
     const magnetTouch = item.kind === "coin" && elapsed < state.magnetUntil && item.z < 7 && Math.abs(item.lane - state.lane) <= 1;
     if (item.kind === "coin" && (magnetTouch || (near && laneTouch))) { coins++; score += 10; continue; }
-    if (near && laneTouch && (item.kind === "barrier" || item.kind === "stairs")) { if (elapsed < state.jumpUntil || elapsed < state.slideUntil) continue; if (elapsed < state.boardUntil) continue; over = true; }
-    if (near && laneTouch && item.kind === "train") { if (elapsed < state.jetpackUntil || elapsed < state.boardUntil) continue; over = true; }
-    if (near && laneTouch && ["magnet", "super-shoes", "hoverboard", "jetpack"].includes(item.kind)) {
+    if (item.kind === "gift" && near && laneTouch) { coins += 5; score += 50; continue; }
+    if (near && laneTouch && (item.kind === "barrier" || item.kind === "stairs")) { if (elapsed < state.jumpUntil || elapsed < state.slideUntil) continue; if (elapsed < state.boardUntil || elapsed < state.shieldUntil) continue; over = true; }
+    if (near && laneTouch && item.kind === "train") { if (elapsed < state.jetpackUntil || elapsed < state.boardUntil || elapsed < state.shieldUntil) continue; over = true; }
+    if (near && laneTouch && ["magnet", "super-shoes", "hoverboard", "jetpack", "shield"].includes(item.kind)) {
       const duration = elapsed + 8500;
       if (item.kind === "magnet") state = { ...state, magnetUntil: duration };
       if (item.kind === "super-shoes") state = { ...state, shoesUntil: duration };
       if (item.kind === "hoverboard") state = { ...state, boardUntil: duration };
       if (item.kind === "jetpack") state = { ...state, jetpackUntil: elapsed + 4800 };
+      if (item.kind === "shield") state = { ...state, shieldUntil: duration };
       continue;
     }
     if (item.z > -0.5 && !over) kept.push(item);
