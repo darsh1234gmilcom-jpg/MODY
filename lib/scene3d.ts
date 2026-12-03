@@ -53,7 +53,7 @@ function addCity(world: THREE.Group) {
 
 export function makeScene(width: number, height: number, character: Character): SceneRefs {
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#64B9E9"); scene.fog = new THREE.Fog("#64B9E9", 42, 125);
-  const camera = new THREE.PerspectiveCamera(54, width / Math.max(1, height), 0.1, 150); camera.position.set(0, 5.4, 10.5); camera.lookAt(0, 1.2, -7);
+  const camera = new THREE.PerspectiveCamera(54, width / Math.max(1, height), 0.1, 150); camera.position.set(0, 5.4, 10.5); camera.lookAt(0, 1.5, camera.aspect < 0.65 ? -4 : -7);
   scene.add(new THREE.HemisphereLight(0xE3F5FF, 0x51433A, 2.2)); const sun = new THREE.DirectionalLight(0xFFF0D5, 2.5); sun.position.set(-5, 12, 7); scene.add(sun);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), mat(0x55585A, 0, 1)); floor.rotation.x = -Math.PI / 2; floor.position.z = -40; scene.add(floor);
   const world = new THREE.Group(); scene.add(world);
@@ -97,7 +97,7 @@ export function makeScene(width: number, height: number, character: Character): 
     if (!cargo) for (let j = -2; j <= 2; j++) { const vent = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.055, 0.38), mat(0x41444D, 0.15, 0.5)); vent.position.set(0, 2.55, j * 0.9); train.add(vent); }
     train.position.set([-2.2, 0, 2.2][i % 3]!, 0, -10 - i * 14); train.name = "train"; world.add(train);
   }
-  for (let i = 0; i < 18; i++) { const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.1, 24), new THREE.MeshStandardMaterial({ color: 0xFFD34A, metalness: 0.85, roughness: 0.2, emissive: 0x6B4300 })); coin.rotation.x = Math.PI / 2; coin.position.set([-2.2, 0, 2.2][i % 3]!, 1.4, -4 - Math.floor(i / 3) * 5); coin.name = "coin"; world.add(coin); coins.push(coin); }
+  for (let i = 0; i < 18; i++) { const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.1, 24), new THREE.MeshStandardMaterial({ color: 0xFFE161, metalness: 0.65, roughness: 0.18, emissive: 0xC87900, emissiveIntensity: 0.8 })); coin.rotation.x = Math.PI / 2; coin.position.set([-2.2, 0, 2.2][i % 3]!, 1.4, -4 - Math.floor(i / 3) * 5); coin.name = "coin"; world.add(coin); coins.push(coin); }
   return { scene, camera, player, world, coins, disposed: false };
 }
 
@@ -114,5 +114,5 @@ export function animateScene(refs: SceneRefs, state: GameState, elapsed: number)
     if (obj.name === "cityProp" || obj.name === "crossbeam") { obj.position.z += state.speed * 0.22; if (obj.position.z > 14) obj.position.z -= 120; }
   }
   for (const coin of refs.coins) { coin.rotation.y += 0.07; coin.position.y = 1.35 + Math.sin(elapsed / 180 + coin.position.z) * 0.12; coin.position.z += state.speed * 0.035; if (coin.position.z > 8) coin.position.z = -85 - Math.random() * 10; }
-  refs.camera.position.x += (refs.player.position.x * 0.35 - refs.camera.position.x) * 0.035; refs.camera.lookAt(refs.player.position.x * 0.28, 1.2, -7);
+  refs.camera.position.x += (refs.player.position.x * 0.35 - refs.camera.position.x) * 0.035; refs.camera.lookAt(refs.player.position.x * 0.28, 1.5, refs.camera.aspect < 0.65 ? -4 : -7);
 }
