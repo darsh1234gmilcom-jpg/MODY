@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build installable debug APK
+    name: Build standalone release APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -32,13 +32,16 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
 
-      - name: Build installable APK
-        run: cd android && chmod +x gradlew && ./gradlew --no-daemon :app:assembleDebug
+      - name: Build standalone release APK
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Verify JavaScript bundle is packaged
+        run: unzip -l android/app/build/outputs/apk/release/app-release.apk | grep -E 'assets/index\.android\.bundle'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MODY-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: MODY-Android-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
