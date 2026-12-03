@@ -1,0 +1,23 @@
+export const CHARACTERS = [
+  { id: "mody", name: "مودي", color: "#18D2B5", hat: "#F4C843" },
+  { id: "nour", name: "نور", color: "#F278A6", hat: "#FFC1D5" },
+  { id: "zizo", name: "زيزو", color: "#5CB8FF", hat: "#FF8A4C" },
+  { id: "lola", name: "لولا", color: "#BC83F5", hat: "#FFD34E" },
+  { id: "bebo", name: "بيبو", color: "#71D76D", hat: "#F4775C" },
+  { id: "farida", name: "فريدة", color: "#FF9B51", hat: "#66DDC4" },
+  { id: "hamza", name: "حمزة", color: "#F3D04F", hat: "#6383FF" },
+  { id: "sama", name: "سما", color: "#58C8E8", hat: "#FA77AD" },
+  { id: "yassin", name: "ياسين", color: "#E96868", hat: "#FFE080" },
+  { id: "malak", name: "ملاك", color: "#8E74F2", hat: "#5CE0C1" },
+  { id: "omar", name: "عمر", color: "#59C68B", hat: "#FFB746" },
+  { id: "jana", name: "جنى", color: "#E25DB3", hat: "#79E6FB" },
+  { id: "adam", name: "آدم", color: "#347ED2", hat: "#F2D257" },
+  { id: "maya", name: "مايا", color: "#E77C53", hat: "#A8F075" },
+  { id: "karim", name: "كريم", color: "#A4C94F", hat: "#EF7AA3" },
+  { id: "yara", name: "يارا", color: "#E8A9D7", hat: "#7667E8" },
+  { id: "seif", name: "سيف", color: "#3DC9C4", hat: "#F47B51" },
+  { id: "nada", name: "ندى", color: "#F06279", hat: "#77C4FF" },
+  { id: "fady", name: "فادي", color: "#CA824E", hat: "#63DCC0" },
+  { id: "reem", name: "ريم", color: "#7388EF", hat: "#FFCA68" },
+] as const;
+export const CHARACTER_PRICE = 1500;

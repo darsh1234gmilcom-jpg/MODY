@@ -1,0 +1,10 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { CHARACTER_PRICE } from "./characters";
+export type Profile = { name: string; wallet: number; owned: string[]; selected: string; lastDailyGift: string; best: number };
+export const PROFILE_KEY = "mody.profile.v1";
+export const DEFAULT_PROFILE: Profile = { name: "", wallet: 0, owned: ["mody"], selected: "mody", lastDailyGift: "", best: 0 };
+export function parseProfile(raw: string | null): Profile { if (!raw) return { ...DEFAULT_PROFILE }; try { const v = JSON.parse(raw) as Partial<Profile>; return { name: typeof v.name === "string" ? v.name.slice(0, 24) : "", wallet: Math.max(0, Number(v.wallet) || 0), owned: Array.isArray(v.owned) ? Array.from(new Set(["mody", ...v.owned.filter(x => typeof x === "string")])) : ["mody"], selected: typeof v.selected === "string" && (v.owned ?? ["mody"]).includes(v.selected) ? v.selected : "mody", lastDailyGift: typeof v.lastDailyGift === "string" ? v.lastDailyGift : "", best: Math.max(0, Number(v.best) || 0) }; } catch { return { ...DEFAULT_PROFILE }; } }
+export async function loadProfile() { try { return parseProfile(await AsyncStorage.getItem(PROFILE_KEY)); } catch { return { ...DEFAULT_PROFILE }; } }
+export async function saveProfile(p: Profile) { await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
+export function claimDailyGift(p: Profile, now = new Date()): { profile: Profile; claimed: boolean } { const today = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`; if (p.lastDailyGift === today) return { profile: p, claimed: false }; return { profile: { ...p, wallet: p.wallet + 500, lastDailyGift: today }, claimed: true }; }
+export function buyOrSelect(p: Profile, id: string): { profile: Profile; ok: boolean; purchased: boolean } { if (p.owned.includes(id)) return { profile: { ...p, selected: id }, ok: true, purchased: false }; if (p.wallet < CHARACTER_PRICE) return { profile: p, ok: false, purchased: false }; return { profile: { ...p, wallet: p.wallet - CHARACTER_PRICE, owned: [...p.owned, id], selected: id }, ok: true, purchased: true }; }
