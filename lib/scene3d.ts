@@ -46,7 +46,7 @@ export function makeScene(width: number, height: number, character: Character): 
     for (const side of [-1, 1]) { const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), gold); lamp.position.set(side * 0.62, 0.68, 3.17); train.add(lamp); }
     for (const side of [-1, 1]) for (const z of [-1.85, 1.85]) { const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.18, 14), trim); wheel.rotation.z = Math.PI / 2; wheel.position.set(side * 0.87, 0.42, z); train.add(wheel); }
     for (let j = -2; j <= 2; j++) { const vent = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.055, 0.38), mat(0x41444D, 0.15, 0.5)); vent.position.set(0, 2.55, j * 0.9); train.add(vent); }
-    train.position.set([-2.2, 0, 2.2][i % 3]!, 0, -10 - Math.floor(i / 3) * 31); train.name = "train"; world.add(train);
+    train.position.set([-2.2, 0, 2.2][i % 3]!, 0, -10 - i * 14); train.name = "train"; world.add(train);
   }
   for (let i = 0; i < 18; i++) { const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.11, 20), new THREE.MeshStandardMaterial({ color: 0xFFD34A, metalness: 0.85, roughness: 0.2, emissive: 0x6B4300 })); coin.rotation.x = Math.PI / 2; coin.position.set([-2.2, 0, 2.2][i % 3]!, 1.4, -4 - Math.floor(i / 3) * 5); coin.name = "coin"; world.add(coin); coins.push(coin); }
   return { scene, camera, player, world, coins, disposed: false };
