@@ -102,10 +102,16 @@ function makeRunnerObject(kind: RunnerItem["kind"]) {
     return group;
   }
   if (kind === "barrier") {
-    const red = mat(0xD7444E); const white = mat(0xFFF0D4); const base = mat(0x333B46, 0.1, 0.65);
-    for (const side of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.92, 0.2), red); post.position.set(side * 0.72, 0.46, 0); group.add(post); const foot = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.38), base); foot.position.set(side * 0.72, 0.05, 0); group.add(foot); }
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.34, 0.18), red); bar.position.y = 0.72; group.add(bar);
-    for (let i = -2; i <= 2; i++) { const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.2), white); stripe.position.set(i * 0.31, 0.72, 0.02); stripe.rotation.z = -0.22; group.add(stripe); }
+    const red = mat(0xE7443F, 0.02, 0.48); const white = mat(0xFFF2DE, 0, 0.62); const base = mat(0x333B46, 0.1, 0.65); const lampMat = new THREE.MeshStandardMaterial({ color: 0xFFD05A, emissive: 0xE98D17, emissiveIntensity: 0.9 });
+    // Tall side stands hold an overhead roadworks beam, leaving a clear slide-under gap.
+    for (const side of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.48, 0.18), red); post.position.set(side * 0.94, 1.24, 0); group.add(post);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.34), base); foot.position.set(side * 0.94, 0.05, 0); group.add(foot);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), lampMat); lamp.position.set(side * 0.94, 2.08, 0.13); group.add(lamp);
+    }
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.34, 0.2), red); bar.position.y = 2.48; group.add(bar);
+    for (let i = -3; i <= 3; i++) { const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.39, 0.22), white); stripe.position.set(i * 0.28, 2.48, 0.025); stripe.rotation.z = -0.48; group.add(stripe); }
+    const warning = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.07), white); warning.position.set(0, 2.24, 0.08); group.add(warning);
     return group;
   }
   if (kind === "stairs") {

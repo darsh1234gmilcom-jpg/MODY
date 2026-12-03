@@ -20,7 +20,8 @@ export function stepGame(state: GameState, dt: number): GameState {
     const magnetTouch = item.kind === "coin" && elapsed < state.magnetUntil && item.z < 7 && Math.abs(item.lane - state.lane) <= 1;
     if (item.kind === "coin" && (magnetTouch || (near && laneTouch))) { coins++; score += 10; continue; }
     if (item.kind === "gift" && near && laneTouch) { coins += 5; score += 50; continue; }
-    if (near && laneTouch && (item.kind === "barrier" || item.kind === "stairs")) { if (elapsed < state.jumpUntil || elapsed < state.slideUntil) continue; if (elapsed < state.boardUntil || elapsed < state.shieldUntil) continue; over = true; }
+    if (near && laneTouch && item.kind === "barrier") { if (elapsed < state.slideUntil || elapsed < state.boardUntil || elapsed < state.shieldUntil) continue; over = true; }
+    if (near && laneTouch && item.kind === "stairs") { if (elapsed < state.jumpUntil || elapsed < state.boardUntil || elapsed < state.shieldUntil) continue; over = true; }
     if (near && laneTouch && item.kind === "train") { if (elapsed < state.jetpackUntil || elapsed < state.boardUntil || elapsed < state.shieldUntil) continue; over = true; }
     if (near && laneTouch && ["magnet", "super-shoes", "hoverboard", "jetpack", "shield"].includes(item.kind)) {
       const duration = elapsed + 8500;
