@@ -32,6 +32,17 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
 
+      - name: Preserve Expo GL reflection and JNI members
+        run: |
+          cat >> android/app/proguard-rules.pro <<'EOF'
+          -keepclassmembers class expo.modules.gl.GLView {
+            public <init>(android.content.Context, expo.modules.kotlin.AppContext);
+          }
+          -keepclassmembers class expo.modules.gl.GLContext {
+            public void flush();
+          }
+          EOF
+
       - name: Build standalone release APK
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon :app:assembleRelease
 
