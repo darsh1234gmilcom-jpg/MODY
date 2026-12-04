@@ -157,8 +157,23 @@ export function makeScene(width: number, height: number, character: Character): 
   addRailBridges(world);
   const player = new THREE.Group(); player.position.set(0, 0, 3); scene.add(player);
   if (character.id === "mody") {
+    // Keep a native Three.js runner visible while the bundled PNG texture resolves on Android.
+    const fallbackBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.72, 4, 8), mat(0x102A3A, 0, 0.48));
+    fallbackBody.position.y = 1.12; fallbackBody.name = "playerFallback"; player.add(fallbackBody);
+    const fallbackHead = new THREE.Mesh(new THREE.SphereGeometry(0.29, 14, 12), mat(0xD79768, 0, 0.58));
+    fallbackHead.position.y = 1.86; fallbackHead.name = "playerFallback"; player.add(fallbackHead);
+    const fallbackCap = new THREE.Mesh(new THREE.SphereGeometry(0.31, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xF2C845, 0, 0.45));
+    fallbackCap.position.y = 2.08; fallbackCap.name = "playerFallback"; player.add(fallbackCap);
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.4, 3, 6), mat(0xD79768, 0, 0.58));
+      arm.position.set(side * 0.4, 1.17, 0); arm.name = side < 0 ? "armL" : "armR"; player.add(arm);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.43, 3, 6), mat(0x164875, 0, 0.62));
+      leg.position.set(side * 0.18, 0.43, 0); leg.name = side < 0 ? "legL" : "legR"; player.add(leg);
+    }
     const texture = new TextureLoader().load(require("../assets/images/player.png")); texture.colorSpace = THREE.SRGBColorSpace;
-    const figure = new THREE.Mesh(new THREE.PlaneGeometry(1.43, 3.38), new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, depthWrite: false })); figure.position.y = 1.68; figure.name = "playerArtwork"; player.add(figure);
+    const figureMaterial = new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, depthWrite: false });
+    const figure = new THREE.Mesh(new THREE.PlaneGeometry(1.43, 3.38), figureMaterial); figure.position.y = 1.68; figure.name = "playerArtwork"; figure.visible = false; player.add(figure);
+    texture.onUpdate = () => { figure.visible = true; for (const part of player.children) if (part.name === "playerFallback") part.visible = false; };
   } else {
     const bodyMat = mat(Number(`0x${character.color.slice(1)}`), 0, 0.45); const skin = mat(0xD79565, 0, 0.6); const dark = mat(0x18252B, 0, 0.7);
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.65, 4, 8), bodyMat); body.position.y = 1.18; player.add(body);
